@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{orange!60!black},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!3},
+  xleftmargin=0.5em,
+  framexleftmargin=0.5em,
+  columns=fullflexible,
+  keepspaces=true
+}
+\lstset{style=py}
+
+\setlist[enumerate]{itemsep=0.35em, topsep=0.4em}
+\setlist[itemize]{itemsep=0.3em, topsep=0.4em}
+
+\title{\textbf{MiniMax Homework}\\[0.4em]
+\large Homework: Othello AI}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\textbf{Course:} Artificial Intelligence Fall 2026\\[0.35em]
+\textbf{Instructor:} Maryam Abdolali\\[0.35em]
+\begin{minipage}{0.92\textwidth}
+\centering
+\textbf{Teaching assistants:} Mohammad Amin Nazari Moghadam, Parnia Morteza Navaz, Hossein Dehghani, Mahan Dehghani, Arshia Momtazi, Maryam Motallebi, Kiana Asadi, Adel Nourbakhsh, Ali Kianoosh
+\end{minipage}
+\end{center}
+
+\vspace{0.8em}
+
+Build a player that chooses legal moves for Othello (Reversi). Your program plays another student's program. There is no human player and no built-in bot.
+
+\section{What you turn in}
+
+Turn in \textbf{only} \texttt{students/student\_ai.py}.
+
+\begin{itemize}
+  \item Class name: \texttt{StudentAI}, subclass of \texttt{BaseAI}.
+  \item Set \texttt{self.name} to your team name.
+  \item Implement \texttt{choose\_move}. It must return one \texttt{(row, col)} from the \texttt{legal\_moves} list you are given.
+  \item Do not edit \texttt{base\_ai.py}, \texttt{board.py}, \texttt{gui.py}, \texttt{players.py}, or \texttt{main.py}.
+\end{itemize}
+
+A move that takes longer than \textbf{4 seconds} is replaced by a random legal move.
+
+\section{Game}
+
+The board is \textbf{$8 \times 8$}. Black is player \texttt{1} and moves first. White is player \texttt{2}.
+
+A move must flip at least one opponent disc. If the player to move has no legal move, that player passes. The game ends when neither player can move. The player with more discs wins. Equal counts are a draw.
+
+\section{How to test}
+
+\begin{enumerate}
+  \item Copy your file to \texttt{students/player1.py} (black).
+  \item Copy a second file (a classmate's, or a copy of yours) to \texttt{students/player2.py} (white).
+  \item From the \texttt{othello} folder, run:
+\begin{lstlisting}[language=bash]
+python main.py
+\end{lstlisting}
+  \item Press \textbf{New Match}.
+\end{enumerate}
+
+The window shows the score, legal-move hints, the last move in gold, and flipped discs in blue.
+
+\section{Board methods you may use}
+
+\begin{lstlisting}
+board.copy()
+board.move((r, c))           # also accepts a flat index 0..63
+board.legal_moves()          # list of (row, col)
+board.game_over()
+board.evaluate(player_id)    # higher is better for that player
+board.score()                # (black_count, white_count)
+board.winner                 # 1, 2, "draw", or None
+board.turn                   # 1 or 2
+board.grid                   # 8x8; empty = 0, black = 1, white = 2
+\end{lstlisting}
+
+Always search on \texttt{board.copy()}. \texttt{board.move} changes the board it is called on.
+
+\texttt{board.evaluate(player\_id)} already includes disc difference, corners, and mobility. You may use it as your heuristic, or write your own.
+
+\section{Required work}
+
+\begin{enumerate}
+  \item \textbf{Search.} Implement minimax. The side to move maximizes its own score; the opponent minimizes it. Stop at a depth limit or when \texttt{board.game\_over()} is true. If \texttt{legal\_moves()} is empty, evaluate the position and return (the engine has already applied a pass when it can).
+  \item \textbf{Root move.} In \texttt{choose\_move}, try every move in \texttt{legal\_moves}, search the resulting position, and return the move with the best score for \texttt{self.player\_id}.
+  \item \textbf{Time.} Keep the search shallow enough to finish inside 4 seconds. A depth of about 4 is a reasonable starting point. Test both colors.
+  \item \textbf{Alpha--beta.} Add alpha--beta pruning on top of the same evaluation. It must choose the same move as minimax when both searches use the same depth and the same move order.
+\end{enumerate}
+
+\section{Starter shape}
+
+\begin{lstlisting}
+from base_ai import BaseAI
+from board import Board
+
+class StudentAI(BaseAI):
+    def __init__(self, player_id: int):
+        super().__init__(player_id)  # 1 = black, 2 = white
+        self.name = "TeamName"
+
+    def choose_move(self, board: Board, legal_moves: list):
+        # return (row, col) from legal_moves
+        ...
+\end{lstlisting}
+
+\section{Marking}
+
+\begin{center}
+\begin{tabular}{@{}lp{0.68\textwidth}@{}}
+\toprule
+\textbf{Part} & \textbf{What is checked} \\
+\midrule
+Legal play & Every returned move is in \texttt{legal\_moves}. The file imports and runs. \\
+Minimax & Search uses both players, a depth limit, and a terminal check. \\
+Alpha--beta & Pruning is correct and does not change the chosen move at the same depth. \\
+Match & The agent finishes moves within 4 seconds and plays a full game as black and as white. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Notes}
+
+\begin{itemize}
+  \item Corners cannot be flipped once taken. Giving away a square next to an empty corner is often bad.
+  \item Having more moves than the opponent (mobility) matters more in the opening than the raw disc count.
+  \item Near the end of the game, exact disc count matters more than the opening heuristic.
+\end{itemize}
+
+\end{document}
