@@ -23,10 +23,7 @@ print("Legal move:", move in legal_moves)
 print("Time:", round(elapsed, 4), "seconds")
 print("------------------------")
 
-
-
 board = Board()
-
 
 board.move(board.legal_moves()[0])
 

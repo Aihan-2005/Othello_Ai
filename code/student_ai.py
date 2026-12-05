@@ -92,6 +92,6 @@ class StudentAI(BaseAI):
                 if best_score <= alpha:
                     return best_score
 
-                beta = min(beta, score)
+                beta = min(beta, best_score)
 
             return best_score
